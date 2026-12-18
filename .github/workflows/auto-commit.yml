@@ -1,0 +1,28 @@
+name: Automated Commit
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update_commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      - name: Update timestamp and commit
+        run: |
+          current_time=$(TZ=Asia/Jakarta date '+%Y-%m-%d %H:%M:%S')
+          echo "Updated on $current_time WIB" > TIMESTAMP.txt
+          git config user.email "370629102+fastfixid@users.noreply.github.com"
+          git config user.name "fastfixid"
+          git add TIMESTAMP.txt
+          git commit -m "Update: $current_time" || echo "No changes to commit."
+          git push
